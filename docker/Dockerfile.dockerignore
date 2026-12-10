@@ -1,0 +1,5 @@
+# Contesto = radice del repository: entrano solo il pom e i sorgenti (vedi docker/Dockerfile)
+*
+!pom.xml
+!src/
+!src/**
