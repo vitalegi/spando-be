@@ -26,13 +26,13 @@ giorni dell'utente dopo l'applicazione (stessa forma di `GET /days`).
 Regole:
 - le operazioni si applicano **nell'ordine dato**, in una transazione, e sono **idempotenti**: aggiungere un giorno
   già presente o togliere uno assente non è un errore; su una stessa data **vince l'ultima** operazione;
-- se un'operazione non è valida (data prima del 2000-01-01 o oltre domani in UTC, tipo diverso da `ADD`/`REMOVE`,
+- se un'operazione non è valida (data prima del 2000-01-01 o dopo il 2100-12-31, tipo diverso da `ADD`/`REMOVE`,
   data malformata, più di 500 operazioni, `operations` mancante) la richiesta risponde `400` e **non si applica
   nessuna** operazione;
 - `operations` vuoto è valido e restituisce solo i giorni correnti.
 
-La data massima è domani in UTC: chi è avanti rispetto all'UTC (Europe/Rome) può segnare "oggi" quando in UTC è
-ancora ieri.
+I giorni futuri si possono registrare (per esempio un ciclo già previsto): il tetto del 2100-12-31 serve solo a
+scartare date assurde.
 
 ## Sincronizzazione offline
 1. Il frontend tiene i giorni in locale e una coda di modifiche (`ADD`/`REMOVE`).
