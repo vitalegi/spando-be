@@ -7,7 +7,6 @@ import jakarta.transaction.Transactional;
 import jakarta.ws.rs.BadRequestException;
 
 import java.time.LocalDate;
-import java.time.ZoneOffset;
 import java.util.List;
 
 /**
@@ -19,6 +18,8 @@ public class CycleService {
     public static final int MAX_OPERATIONS = 500;
     /** Prima data accettata. */
     static final LocalDate MIN_DAY = LocalDate.of(2000, 1, 1);
+    /** Ultima data accettata: i giorni futuri si possono registrare, il tetto evita date assurde. */
+    static final LocalDate MAX_DAY = LocalDate.of(2100, 12, 31);
 
     @Inject
     CycleMapper mapper;
@@ -48,13 +49,8 @@ public class CycleService {
         return mapper.findDays(userId);
     }
 
-    /**
-     * Un giorno non puo' essere piu' avanti di domani in UTC: chi e' avanti rispetto all'UTC (es. Europe/Rome) puo'
-     * segnare "oggi" quando in UTC e' ancora ieri.
-     */
     private void checkDate(LocalDate date) {
-        LocalDate max = LocalDate.now(ZoneOffset.UTC).plusDays(1);
-        if (date.isBefore(MIN_DAY) || date.isAfter(max)) {
+        if (date.isBefore(MIN_DAY) || date.isAfter(MAX_DAY)) {
             throw new BadRequestException("Data non valida: " + date);
         }
     }

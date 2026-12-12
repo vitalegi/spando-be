@@ -205,28 +205,25 @@ class CycleResourceTest extends ApiTest {
     }
 
     @Test
-    void given_dateFarInTheFuture_when_postChanges_then_badRequestAndOtherOperationsNotApplied() {
-        // given
+    void given_dateInTheFuture_when_postChanges_then_accepted() {
+        // given: i giorni futuri si possono registrare (per esempio un ciclo gia' previsto)
         String future = LocalDate.now(ZoneOffset.UTC).plusDays(30).toString();
 
         // when
-        as("alice").body(Map.of("operations", List.of(add("2026-12-01"), add(future))))
+        List<String> result = changes("alice", add("2026-12-01"), add(future));
+
+        // then
+        assertThat(result).containsExactly("2026-12-01", future);
+    }
+
+    @Test
+    void given_dateAfterYear2100_when_postChanges_then_badRequestAndOtherOperationsNotApplied() {
+        // given / when
+        as("alice").body(Map.of("operations", List.of(add("2026-12-01"), add("2101-01-01"))))
                 .when().post("/days/changes").then().statusCode(400);
 
         // then
         assertThat(days("alice")).isEmpty();
-    }
-
-    @Test
-    void given_tomorrowInUtc_when_postChanges_then_accepted() {
-        // given: chi e' avanti rispetto all'UTC (es. Europe/Rome) puo' segnare "oggi" quando in UTC e' ancora ieri
-        String tomorrow = LocalDate.now(ZoneOffset.UTC).plusDays(1).toString();
-
-        // when
-        List<String> result = changes("alice", add(tomorrow));
-
-        // then
-        assertThat(result).containsExactly(tomorrow);
     }
 
     @Test
