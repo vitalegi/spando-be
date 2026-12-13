@@ -14,12 +14,14 @@ FROM --platform=$BUILDPLATFORM maven:3.9.16-eclipse-temurin-21 AS build
 
 WORKDIR /build
 
-# Prima solo le dipendenze, cosi' il layer resta in cache finche' il pom non cambia
+# Niente dependency:go-offline: scarica molti piu' artefatti di quelli che servono a package e il suo layer non
+# sopravvive al cambio di versione del pom a ogni rilascio; meno richieste a Maven Central (429 ai runner di GitHub).
+# mvn-retry.sh ripete la build solo se il fallimento e' un download rifiutato (429); la cache su /root/.m2 tiene
+# quanto gia' scaricato, quindi i tentativi successivi completano il lavoro.
+COPY scripts/mvn-retry.sh /usr/local/bin/mvn-retry
 COPY pom.xml ./
-RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp dependency:go-offline
-
 COPY src/ src/
-RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp -DskipTests package
+RUN --mount=type=cache,target=/root/.m2 mvn-retry -B -ntp -DskipTests package
 
 # --- STAGE 2: runtime ---
 FROM eclipse-temurin:21-jre-alpine AS runtime

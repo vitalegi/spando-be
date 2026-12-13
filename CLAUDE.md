@@ -61,6 +61,7 @@ Stack standard, architettura e convenzioni comuni (Docker, rilascio, autenticazi
 
 ## Comandi
 - `./mvnw verify`: build e test (servono Docker per i Dev Services di PostgreSQL; senza Docker vedi sotto)
+- **Maven Central e 429**: CI e Dockerfile lanciano Maven con `scripts/mvn-retry.sh` (ripete solo i download rifiutati; con `MVN_CMD=./mvnw` per il wrapper) e la CI usa `actions/cache` su `~/.m2/repository` con chiave di ripiego. Test dello script: `scripts/test-mvn-retry.sh` (gira in CI).
 - `./mvnw quarkus:dev -Dquarkus.profile=dev,sandbox`: sviluppo con login simulato (header `X-Sandbox-User`, solo sandbox)
 - **Senza Docker** (es. sessioni cloud): con un PostgreSQL locale, `QUARKUS_DATASOURCE_DEVSERVICES_ENABLED=false
   QUARKUS_DATASOURCE_JDBC_URL=jdbc:postgresql://127.0.0.1:5432/spando QUARKUS_DATASOURCE_USERNAME=... QUARKUS_DATASOURCE_PASSWORD=...
