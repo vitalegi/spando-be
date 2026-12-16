@@ -16,3 +16,8 @@
 
 **Da verificare** (fase 6 del piano di allineamento di platform-3): il rifiuto di un token con `client_id` diverso su
 un provider OIDC reale. I test controllano che il claim richiesto derivi da `quarkus.oidc.client-id`.
+
+
+## Verifica del nome dell'host (chiamate in uscita)
+
+Il log "Default SSL endpoint verification has been disabled" viene da Quarkus (`NettyProcessor` imposta `io.netty.handler.ssl.defaultEndpointVerificationAlgorithm=NONE`, solo il default di Netty). Il client OIDC che scarica le chiavi pubbliche controlla comunque l'host (TLS registry di Quarkus, algoritmo `HTTPS`): `OidcHostnameVerificationTest` verifica che un certificato fidato ma valido per un altro nome venga rifiutato. Il messaggio si puo' ignorare; la proprieta' non va impostata a mano.
