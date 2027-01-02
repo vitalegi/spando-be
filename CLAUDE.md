@@ -86,5 +86,5 @@ Stack standard, architettura e convenzioni comuni (Docker, rilascio, autenticazi
 
 ## Deploy
 - Versione unica per backend e frontend, impostata da `deploy/script/bump-version.ps1 X.Y.Z` (o dal workflow *Bump version*):
-  il tag `vX.Y.Z` avvia `release.yml` (CI, build `linux/arm64`, Trivy, push su `ghcr.io/vitalegi/spando-{be,fe}:X.Y.Z`,
+  il tag `vX.Y.Z` avvia `release.yml` (controllo della CI delle PR, build `linux/arm64`, Trivy, push su `ghcr.io/vitalegi/spando-{be,fe}:X.Y.Z`,
   senza `latest`). Dettagli in [`docs/release.md`](docs/release.md); lo stack dell'host è in `vitalegi/platform-3`.

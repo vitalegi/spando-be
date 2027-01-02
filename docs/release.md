@@ -39,20 +39,24 @@ blocco "Configurazione" in cima), descritto in [platform-3](https://github.com/v
 Il push del tag avvia il workflow Release.
 
 ## Workflow (`.github/workflows/`)
-- `spando-be-ci.yml` e `spando-fe-ci.yml`: la CI di ciascuna parte, solo sulle modifiche della propria cartella (e dei
-  propri file di workflow); sono richiamate anche dalla release.
-- `release.yml`: parte con il tag `vX.Y.Z` (oppure a mano da Actions, scegliendo il tag come ref). Esegue le due CI,
-  poi, per ciascuna immagine, il workflow condiviso
+- `spando-be-ci.yml` e `spando-fe-ci.yml`: i test di ciascun modulo, **solo sulle PR** che toccano la sua cartella (o il file di
+  workflow). Dopo il merge non si ripetono; su `main` il backend si compila senza test solo quando cambia il `pom.xml`,
+  per riempire la cache Maven comune alle PR.
+- `release.yml`: parte con il tag `vX.Y.Z` (oppure a mano da Actions, scegliendo il tag come ref). Controlla che le
+  modifiche dall'ultimo rilascio vengano da PR con la CI verde ed esegue i test solo dei moduli per cui non è così (commit
+  diretto su `main`, CI rossa o mancante); poi, per ciascuna immagine, il workflow condiviso
   `vitalegi/platform-3-workflows/.github/workflows/build-image.yml@main`: build `linux/arm64`, scansione Trivy (blocca
   le vulnerabilità CRITICAL con correzione disponibile), push su GHCR. La versione dell'immagine è quella del tag.
-- `build-images-check.yml`: sulle PR che toccano i `Dockerfile`, il `pom.xml` o i file di dipendenze del frontend
-  costruisce le immagini senza pubblicarle.
+- `build-image-check-be.yml` e `build-image-check-fe.yml`: sulle PR che toccano il `Dockerfile` o le dipendenze di un
+  modulo ne costruiscono l'immagine senza pubblicarla.
+- Segreto `DOCKERHUB_TOKEN` (in *Actions* e in *Dependabot*): token di sola lettura per non subire il limite dei download
+  anonimi da Docker Hub. Senza, i workflow funzionano lo stesso come anonimi.
 - `cleanup-images.yml`: ogni domenica tiene le ultime 5 versioni di ciascuna immagine (piano Free: 500 MB di Packages).
 
 ## Immagine
 - `spando-be/docker/Dockerfile` (contesto = `spando-be/`), in due stage: Maven (stessa versione del wrapper in
   `spando-be/.mvn/wrapper`, da aggiornare insieme) sulla piattaforma del runner, poi `eclipse-temurin:21-jre-alpine` con utente
-  non-root e `HEALTHCHECK` su `/q/health/live`. I test non girano nell'immagine: sono nella CI, che la release richiede verde.
+  non-root e `HEALTHCHECK` su `/q/health/live`. I test non girano nell'immagine: sono nella CI delle PR, che la release richiede verde.
 - `spando-be/docker/Dockerfile.dockerignore` limita il contesto a `pom.xml`, `src/` e `scripts/mvn-retry.sh`.
 - `spando-fe/docker/Dockerfile` (contesto = `spando-fe/`): build con pnpm (`pnpm install --frozen-lockfile`, `pnpm build`)
   e poi nginx unprivileged con i file statici. Il dominio non è nell'immagine: nginx lo riceve a runtime (`APP_DOMAIN`,
